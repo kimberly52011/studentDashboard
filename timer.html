@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="timer">
+    <div class="title">
+        <h1 id="message">Student Dashboard</h1>
+
+        <button id="themeToggle" class="btn">
+            <i class="bi bi-moon-fill"></i>
+        </button>
+
+        <div class="modal fade" id="login">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Login</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form">
+                            <label class="form-label" for="name">Name</label>
+                            <input class="form-control" type="text" id="username" name="name" placeholder="Enter your name: " required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button id="continue" type="button" class="btn btn-secondary" data-bs-dismiss="modal">Continue</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    
+    <section class="d-flex">
+        <div class="sidebar">
+            <ul>
+                <li>
+                    <a class="" href="index.html"><i class="bi bi-house-fill"></i> Home</a>
+                </li>
+
+                <li>
+                    <a class="active" href="timer.html"><i class="bi bi-stopwatch-fill"></i> Timer</a>
+                </li>
+
+                <li>
+                    <a class=""  href="todo.html"><i class="bi bi-list-check"></i> To Do</a>
+                </li>
+
+            </ul>
+        </div>
+
+        <div class="dashboard">
+            <h2>Pomodoro Timer</h2>
+            <h3>Stay organized and get things done.</h3>
+            <hr>
+
+            <div class="timer-card">
+                <p id="mode">Work Session</p>
+                <div class="progress-ring">
+                    <div class="inner-ring">
+                        <h2 id="timer">
+                            <span id="minutes">25</span>:<span id="seconds">00</span>
+                        </h2>
+                    </div>
+                </div>
+
+                <p id="timer-message"></p>
+
+                <div class="buttons flex-column flex-md-row">
+                    <button id="start"><i class="fa-solid fa-circle-play"></i> Start</button>
+                    <button id="pause"><i class="fa-solid fa-circle-pause"></i> Pause</button>
+                    <button id="reset"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+                </div>
+                
+            </div>
+            
+        </div>
+    </section>
+
+    <script>
+        let message = document.getElementById('message')
+        message.addEventListener('click', function(){
+            alert("Just so you know, I don't like to share people about what I'm doing or what I plan to. So you're like one of the rare people who I show about my true self, the problems I'm having and my vulneribility.");
+        })
+        let themeToggle = document.getElementById('themeToggle');
+
+        // Load saved theme
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+            themeToggle.innerHTML = '<i class="bi bi-sun-fill"></i>';
+        }
+
+        // Change theme
+        themeToggle.addEventListener('click', function(){
+
+            document.body.classList.toggle('dark-mode');
+
+            if (document.body.classList.contains('dark-mode')) {
+                localStorage.setItem('theme', 'dark');
+                themeToggle.innerHTML = '<i class="bi bi-sun-fill"></i>';
+            } else {
+                localStorage.setItem('theme', 'light');
+                themeToggle.innerHTML = '<i class="bi bi-moon-fill"></i>';
+            }
+
+        });
+
+
+        let seconds = 10;
+        let totalSeconds = 10;
+        // let countdown = document.getElementById('timer')
+        let Cminutes = document.getElementById('minutes')
+        let Cseconds = document.getElementById('seconds')
+        let startBtn = document.getElementById('start')
+        let pauseBtn = document.getElementById('pause')
+        let resetBtn = document.getElementById('reset')
+        let progressRing = document.querySelector('.progress-ring');
+        let timerMessage = document.getElementById('timer-message');
+        let mode = "work";
+        let modeDisplay = document.getElementById('mode');
+        startBtn.disabled = false;
+        pauseBtn.disabled = true;
+        let timer;
+
+        function playSound() {
+            let audio = new AudioContext();
+            let oscillator = audio.createOscillator();
+            let gain = audio.createGain();
+
+            oscillator.connect(gain);
+            gain.connect(audio.destination);
+
+            oscillator.frequency.value = 1000;
+            oscillator.type = "sine";
+
+            gain.gain.value = 0.3;
+
+            oscillator.start();
+            oscillator.stop(audio.currentTime + 0.5);
+        }
+        
+        startBtn.addEventListener('click', ()=>{
+            if (timer == undefined && seconds > 0){
+                timerMessage.innerHTML = " ";
+                startBtn.disabled = true;
+                pauseBtn.disabled = false;
+                timer = setInterval(function(){
+                    
+                    seconds--;
+                    let minutes = Math.floor(seconds / 60);
+                    let remainingSeconds = seconds % 60;
+                    remainingSeconds = remainingSeconds.toString().padStart(2, '0');
+                    let progress = (seconds/totalSeconds)*100
+                    progressRing.style.background = `conic-gradient(
+                        #4f46e5 ${progress}%,
+                        #e0e7ff ${progress}% 100%
+                    )`;                            
+                    if (seconds>0){
+                        Cminutes.innerHTML = minutes
+                        Cseconds.innerHTML = remainingSeconds
+                    }else{
+                        Cminutes.innerHTML = '0'
+                        Cseconds.innerHTML = '00'
+                        clearInterval(timer)
+                        timer = undefined
+                        playSound();
+                        
+                        if (mode === "work") {
+                            timerMessage.innerHTML = "Time's up! Great work!"
+                            mode = "break";
+                            totalSeconds = 3;
+                            seconds = 3;
+                            Cminutes.innerHTML = Math.floor(seconds / 60);
+                            Cseconds.innerHTML = (seconds % 60).toString().padStart(2, '0');
+                            
+                        } else {
+                            timerMessage.innerHTML = "Break's over! Ready to work?";
+                            mode = "work";
+                            totalSeconds = 1500;
+                            seconds = 1500;
+                            Cminutes.innerHTML = Math.floor(seconds / 60);
+                            Cseconds.innerHTML = (seconds % 60).toString().padStart(2, '0');
+                        }
+                        startBtn.disabled = false;
+                        pauseBtn.disabled = true;
+                        progressRing.style.background = `conic-gradient(
+                            #4f46e5 0% 100%,
+                            #e0e7ff 100% 100%
+                        )`;
+                    }
+                    modeDisplay.innerHTML = mode === "work" ? "Work Session" : "Break Time";
+                    
+                }, 1000); 
+                
+            }else{
+                return;
+            }  
+        })
+        
+        pauseBtn.addEventListener('click', ()=>{
+            clearInterval(timer)
+            timer = undefined;
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+        })
+
+        
+        resetBtn.addEventListener('click', () => {
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            clearInterval(timer);
+            timer = undefined;
+
+            seconds = 1500; 
+            Cminutes.innerHTML = '25';
+            Cseconds.innerHTML = '00';
+            progressRing.style.background = `conic-gradient(
+                #4f46e5 0% 100%,
+                #e0e7ff 100% 100%
+            )`;
+            timerMessage.innerHTML = " "
+            mode = "work";
+            totalSeconds = 1500;
+            modeDisplay.innerHTML = "Work Session";
+        });
+    </script>
+</body>
+</html>

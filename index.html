@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="js/js.js">
+</head>
+<body class="home">
+    <div class="title">
+        <h1 id="message">Student Dashboard</h1>
+
+        <button id="themeToggle" class="btn">
+            <i class="bi bi-moon-fill"></i>
+        </button>
+
+        <div class="modal fade" id="login">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Login</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form">
+                            <label class="form-label" for="name">Name</label>
+                            <input class="form-control" type="text" id="username" name="name" placeholder="Enter your name: " required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button id="continue" type="button" class="btn btn-secondary" data-bs-dismiss="modal">Continue</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    
+    <section class="d-flex">
+        <div class="sidebar">
+            <ul>
+                <li>
+                    <a class="active" href="index.html"><i class="bi bi-house-fill"></i> Home</a>
+                </li>
+
+                <li>
+                    <a href="timer.html"><i class="bi bi-stopwatch-fill"></i> Timer</a>
+                </li>
+
+                <li>
+                    <a href="todo.html"><i class="bi bi-list-check"></i> To Do</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="dashboard">
+
+            <!-- Welcome Section -->
+            <div class="welcome">
+                <h2>Good Morning!</h2>
+                <p>Let's make some progress today!</p>
+                <span id="date"></span>
+            </div>
+
+            <hr>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <h3>Quick Actions</h3>
+
+                <div class="action-container">
+
+                    <a href="timer.html" class="action-card">
+                        <i class="bi bi-stopwatch"></i>
+                        <div>
+                            <h5>Focus Timer</h5>
+                            <p>Start a productive session</p>
+                        </div>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                    <a href="todo.html" class="action-card">
+                        <i class="bi bi-list-check"></i>
+                        <div>
+                            <h5>My Tasks</h5>
+                            <p>Check your to-do list</p>
+                        </div>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+
+                </div>
+            </div>
+
+            <!-- Today's Focus -->
+            <div class="focus-section">
+                <i class="bi bi-bullseye"></i>
+                <div>
+                    <h4>Today's Focus</h4>
+                    <p>Small steps every day lead to big results.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+        
+    <script>
+        let message = document.getElementById('message')
+        message.addEventListener('click', function(){
+            alert("Just so you know, I don't like to share people about what I'm doing or what I plan to. So you're like one of the rare people who I show about my true self, the problems I'm having and my vulneribility.");
+        })
+        
+        let greeting = document.querySelector('.welcome h2');
+
+        let hour = new Date().getHours();
+
+        if (hour < 12) {
+            greeting.textContent = "Good Morning!";
+        } 
+        else if (hour < 17) {
+            greeting.textContent = "Good Afternoon!";
+        } 
+        else {
+            greeting.textContent = "Good Evening!";
+        }
+
+        let themeToggle = document.getElementById('themeToggle');
+
+        // Load saved theme
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+            themeToggle.innerHTML = '<i class="bi bi-sun-fill"></i>';
+        }
+
+        // Change theme
+        themeToggle.addEventListener('click', function(){
+
+            document.body.classList.toggle('dark-mode');
+
+            if (document.body.classList.contains('dark-mode')) {
+                localStorage.setItem('theme', 'dark');
+                themeToggle.innerHTML = '<i class="bi bi-sun-fill"></i>';
+            } else {
+                localStorage.setItem('theme', 'light');
+                themeToggle.innerHTML = '<i class="bi bi-moon-fill"></i>';
+            }
+
+        });
+
+        let date = document.getElementById('date');
+
+        let today = new Date();
+
+        date.textContent = today.toLocaleDateString('en-US', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+    </script>
+
+</body>
+</html>
